@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CropCare - Intelligent Seed Viability Scanner</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- TensorFlow.js for seed recognition -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 3.58 8 8 8v-3c0-1.1.9-2 2-2s2 .9 2 2v3c4.42 0 8-3.58 8-8 0-5.52-4.48-10-10-10z"></path>
+                    <path d="M12 6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"></path>
+                    <path d="M8.5 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"></path>
+                    <path d="M15.5 10a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"></path>
+                </svg>
+                <span class="logo-text">CropCare</span>
+            </a>
+            
+            <nav class="nav-links">
+                <a href="#hero" class="nav-link active" data-trn="nav_home">Home</a>
+                <a href="#scanner" class="nav-link" data-trn="nav_scanner">Scanner</a>
+                <a href="#library" class="nav-link" data-trn="nav_library">Seed Guide</a>
+            </nav>
+
+            <div class="nav-actions">
+                <!-- Language Selector -->
+                <div class="language-selector">
+                    <svg class="globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <select id="langSelect">
+                        <option value="en">English</option>
+                        <option value="te">తెలుగు (Telugu)</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                        <option value="es">Español (Spanish)</option>
+                        <option value="fr">Français (French)</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="hero-section">
+            <div class="hero-bg-overlay"></div>
+            <div class="hero-container">
+                <div class="hero-content">
+                    <span class="hero-badge" data-trn="hero_badge">Smart Agriculture</span>
+                    <h1 id="hero-title" data-trn="hero_title">Empowering Growth with Seed Diagnostics</h1>
+                    <p id="hero-subtitle" data-trn="hero_subtitle">Instantly scan your seeds to determine their viability (alive or dead), check sowing potential, and access personalized planting insights in your language.</p>
+                    <div class="hero-buttons">
+                        <a href="#scanner" class="btn btn-primary" data-trn="hero_btn_scan">Start Scanner</a>
+                        <a href="#library" class="btn btn-secondary" data-trn="hero_btn_learn">Explore Sowing Guide</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="visual-card">
+                        <div class="leaf-glow"></div>
+                        <img src="homepage_plant.png" alt="Healthy seedlings sprouting" class="visual-img">
+                        <div class="floating-stat">
+                            <span class="stat-number">98%</span>
+                            <span class="stat-label" data-trn="hero_stat">Diagnostic Accuracy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scanner Section -->
+        <section id="scanner" class="scanner-section">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 data-trn="scanner_heading">Seed Viability Scanner</h2>
+                    <p data-trn="scanner_subheading">Upload a photo of your seeds or capture them live. CropCare analyzes embryo properties, coloration, and structure to determine if they are viable for planting.</p>
+                </div>
+
+                <div class="scanner-grid">
+                    <!-- Scanner Panel Left: Inputs and Captures -->
+                    <div class="scanner-panel-left">
+                        <!-- Seed Customization Options (Auto-detected, hidden) -->
+                        <div class="control-group hidden-element">
+                            <label for="seedTypeSelect" class="input-label" data-trn="select_seed_type">Select Seed Type</label>
+                            <div class="select-wrapper">
+                                <select id="seedTypeSelect">
+                                    <option value="" disabled selected data-trn="choose_seed">Choose seed type...</option>
+                                    <option value="corn" data-trn="seed_corn">Corn / Maize</option>
+                                    <option value="wheat" data-trn="seed_wheat">Wheat</option>
+                                    <option value="rice" data-trn="seed_rice">Rice / Paddy</option>
+                                    <option value="cotton" data-trn="seed_cotton">Cotton</option>
+                                    <option value="chilli" data-trn="seed_chilli">Chilli</option>
+                                    <option value="soybean" data-trn="seed_soybean">Soybean</option>
+                                    <option value="sunflower" data-trn="seed_sunflower">Sunflower</option>
+                                    <option value="tomato" data-trn="seed_tomato">Tomato</option>
+                                    <option value="bean" data-trn="seed_bean">Bean</option>
+                                    <option value="generic" data-trn="seed_generic">Other / Unknown Seed</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Scanner Viewport Box -->
+                        <div class="viewport-box" id="viewportBox">
+                            <!-- Visual scanline lines and grids (animated via CSS when active) -->
+                            <div class="scan-grid-overlay"></div>
+                            <div class="scan-line"></div>
+                            
+                            <!-- Static placeholder when idle -->
+                            <div class="viewport-placeholder" id="viewportPlaceholder">
+                                <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                                </svg>
+                                <p data-trn="viewport_instructions">Upload or capture an image of a seed to begin scanning.</p>
+                            </div>
+
+                            <!-- Live Camera Video -->
+                            <video id="cameraStream" autoplay playsinline class="hidden-element"></video>
+
+                            <!-- Canvas used for scanning rendering and capturing snapshots -->
+                            <canvas id="analysisCanvas" class="hidden-element"></canvas>
+
+                            <!-- Loader overlay during diagnostic scan -->
+                            <div class="scan-loader-overlay hidden-element" id="scanLoader">
+                                <div class="loader-spinner"></div>
+                                <div class="scan-status-text" id="scanStatusText" data-trn="scan_status_starting">Starting scanner diagnostics...</div>
+                                <div class="scan-progress-bar">
+                                    <div class="scan-progress-fill" id="scanProgressFill"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scanning Controls -->
+                        <div class="scanner-controls">
+                            <!-- Upload trigger -->
+                            <label class="btn btn-secondary upload-btn">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <span data-trn="btn_upload">Upload Image</span>
+                                <input type="file" id="fileUploadInput" accept="image/*" class="hidden-input">
+                            </label>
+
+                            <!-- Camera Switcher -->
+                            <button class="btn btn-secondary" id="cameraToggleBtn">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                                    <circle cx="12" cy="13" r="4"></circle>
+                                </svg>
+                                <span id="cameraBtnText" data-trn="btn_camera_start">Use Camera</span>
+                            </button>
+
+                            <!-- Capture and scan (for camera mode, hidden when idle) -->
+                            <button class="btn btn-primary hidden-element" id="captureScanBtn">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                                <span data-trn="btn_capture_scan">Capture & Scan</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scanner Panel Right: Results & Dashboard -->
+                    <div class="scanner-panel-right">
+                        <!-- Idle results card -->
+                        <div class="results-card-idle" id="resultsIdleCard">
+                            <div class="idle-illustration">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                    <polyline points="10 9 9 9 8 9"></polyline>
+                                </svg>
+                            </div>
+                            <h3 data-trn="results_idle_title">Awaiting Diagnostic Data</h3>
+                            <p data-trn="results_idle_desc">Select a seed type and initiate the scan. Your dynamic health and viability report will generate automatically here.</p>
+                        </div>
+
+                        <!-- Active results card (populated by Javascript) -->
+                        <div class="results-card hidden-element" id="resultsCard">
+                            <div class="results-header">
+                                <span class="badge-tag" id="seedTypeBadge">CORN</span>
+                                <h3 data-trn="report_title">Viability Analysis Report</h3>
+                            </div>
+
+                            <!-- Verification Status Banner -->
+                            <div id="verificationStatusBanner" class="verification-status-banner">
+                                <!-- Populated dynamically (e.g. green checkmark or red warning) -->
+                            </div>
+
+                            <div class="results-wrapper-relative">
+                                <!-- Results Overlay (displays when no agricultural seed is detected) -->
+                                <div id="resultsOverlay" class="results-overlay hidden-element">
+                                    <div class="results-overlay-content">
+                                        <div class="lock-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                            </svg>
+                                        </div>
+                                        <div class="results-overlay-text" data-trn="overlay_waiting">Waiting for agricultural seed...</div>
+                                    </div>
+                                </div>
+
+                                <!-- Wrapper for all metrics that will be blurred when disabled -->
+                                <div id="predictionResultsWrapper" class="prediction-results-wrapper">
+                                    <!-- Main Status Indicator -->
+                                    <div class="status-summary-box">
+                                        <div class="status-indicator-ring" id="statusRing">
+                                            <div class="ring-percentage" id="ringPercentage">94%</div>
+                                            <div class="ring-label" data-trn="report_viability_label">Viability</div>
+                                        </div>
+                                        <div class="status-verdict">
+                                            <span class="verdict-title" data-trn="report_status_title">Status Verdict</span>
+                                            <span class="verdict-value" id="statusVerdict">ALIVE (VIABLE)</span>
+                                            <span class="verdict-planting-suitability" id="suitabilityVerdict">Suitable for Planting</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- X-Ray Structural Findings -->
+                                    <div class="xray-findings-box">
+                                        <span class="xray-label">
+                                            <svg class="xray-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <path d="M12 2v20M2 12h20M12 12l4.3-4.3M12 12l-4.3 4.3M12 12l4.3 4.3M12 12l-4.3-4.3"></path>
+                                            </svg>
+                                            <span data-trn="xray_embryo_label">X-Ray Embryo Scan:</span>
+                                        </span>
+                                        <span class="xray-value" id="xrayEmbryoStatus">DETECTED (HEALTHY)</span>
+                                    </div>
+
+                                    <!-- Details Breakdown Grid -->
+                                    <div class="details-grid">
+                                        <div class="detail-item">
+                                            <span class="detail-label" data-trn="detail_moisture">Est. Moisture</span>
+                                            <span class="detail-value" id="detailMoisture">13.2%</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label" data-trn="detail_embryo">Embryo Health</span>
+                                            <span class="detail-value" id="detailEmbryo">Optimal</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label" data-trn="detail_shell">Shell Integrity</span>
+                                            <span class="detail-value" id="detailShell">Solid (98%)</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <span class="detail-label" data-trn="detail_uniformity">Weight/Size Ratio</span>
+                                            <span class="detail-value" id="detailUniformity">Uniform</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Planting Guidelines -->
+                                    <div class="planting-guidelines-box">
+                                        <h4 class="guidelines-title" data-trn="guidelines_heading">Recommended Sowing Settings</h4>
+                                        <div class="guidelines-list">
+                                            <div class="guideline-row">
+                                                <div class="guideline-icon">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                                    </svg>
+                                                </div>
+                                                <div class="guideline-content">
+                                                    <span class="guideline-label" data-trn="guide_depth">Sowing Depth</span>
+                                                    <span class="guideline-value" id="guideDepth">3-5 cm</span>
+                                                </div>
+                                            </div>
+                                            <div class="guideline-row">
+                                                <div class="guideline-icon">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"></path>
+                                                    </svg>
+                                                </div>
+                                                <div class="guideline-content">
+                                                    <span class="guideline-label" data-trn="guide_water">Water Requirement</span>
+                                                    <span class="guideline-value" id="guideWater">Moderate</span>
+                                                </div>
+                                            </div>
+                                            <div class="guideline-row">
+                                                <div class="guideline-icon">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <circle cx="12" cy="12" r="5"></circle>
+                                                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                                                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                                                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                                                    </svg>
+                                                </div>
+                                                <div class="guideline-content">
+                                                    <span class="guideline-label" data-trn="guide_sunlight">Sunlight Exposure</span>
+                                                    <span class="guideline-value" id="guideSunlight">Full Sun</span>
+                                                </div>
+                                            </div>
+                                            <div class="guideline-row">
+                                                <div class="guideline-icon">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <path d="M20 9.58A6 6 0 1 1 3 8V7a5 5 0 0 1 10 0v1.58"></path>
+                                                        <circle cx="19" cy="19" r="2"></circle>
+                                                        <circle cx="5" cy="19" r="2"></circle>
+                                                    </svg>
+                                                </div>
+                                                <div class="guideline-content">
+                                                    <span class="guideline-label" data-trn="guide_soil">Preferred Soil</span>
+                                                    <span class="guideline-value" id="guideSoil">Well-drained Loam</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Detailed Summary Section -->
+                                    <div class="report-explanation-box">
+                                        <h4 class="explanation-title" data-trn="analysis_details_heading">Diagnostic Breakdown</h4>
+                                        <p class="explanation-text" id="analysisExplanation">The seed displays strong embryo coloration, indicating robust internal cellular activity. Outer shell structure shows zero micro-cracks or decay markings, reducing risk of fungal contamination. This seed batch is ideal for planting immediately.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reset Button -->
+                            <button class="btn btn-secondary full-width-btn" id="resetScannerBtn">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                                </svg>
+                                <span data-trn="btn_reset">Scan Another Seed</span>
+                            </button>
+                        </div>
+
+                        <!-- Error results card (populated by Javascript) -->
+                        <div class="results-card-error hidden-element" id="resultsErrorCard">
+                            <div class="error-illustration">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                                </svg>
+                            </div>
+                            <h3 data-trn="error_not_seed_title">Object is Not a Seed</h3>
+                            <p data-trn="error_not_seed_desc">CropCare scanner did not recognize a plant seed in this image. The scanner is optimized strictly for plant seeds. Please present a clear seed image.</p>
+                            <button class="btn btn-secondary full-width-btn" id="resetErrorBtn">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                                </svg>
+                                <span data-trn="btn_reset">Scan Another Seed</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Library Section -->
+        <section id="library" class="library-section">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2 data-trn="library_heading">Seed Testing & Sowing Library</h2>
+                    <p data-trn="library_subheading">Aside from camera diagnostic scans, learn manual traditional verification methods to double-check seed viability at home.</p>
+                </div>
+
+                <div class="library-grid">
+                    <!-- Library Card 1 -->
+                    <div class="library-card">
+                        <div class="card-icon-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"></path>
+                            </svg>
+                        </div>
+                        <h3 data-trn="card1_title">Germination Test</h3>
+                        <p data-trn="card1_desc">Sow a sample of 10 seeds in a moist medium (like sand or potting soil) under stable warmth and light. Count the sprouts after 7-10 days. A germination rate of 80% or higher indicates a highly viable seed batch ready for planting.</p>
+                    </div>
+
+                    <!-- Library Card 2 -->
+                    <div class="library-card">
+                        <div class="card-icon-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="9" y1="3" x2="9" y2="21"></line>
+                                <line x1="15" y1="3" x2="15" y2="21"></line>
+                                <line x1="3" y1="9" x2="21" y2="9"></line>
+                                <line x1="3" y1="15" x2="21" y2="15"></line>
+                            </svg>
+                        </div>
+                        <h3 data-trn="card2_title">Tetrazolium Test</h3>
+                        <p data-trn="card2_desc">Soak seeds in water for 24 hours, cut them open to expose the embryo, and submerge in a 1% Tetrazolium (TTC) solution. Living tissue turns bright red due to active respiration, while dead tissue remains uncolored.</p>
+                    </div>
+
+                    <!-- Library Card 3 -->
+                    <div class="library-card">
+                        <div class="card-icon-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <h3 data-trn="card3_title">Sowing Guidelines</h3>
+                        <p data-trn="card3_desc">For viable seeds, sowing depth is key. A general rule of thumb is to plant seeds at a depth equal to two to three times their width. Moisten soil, but do not waterlog.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 CropCare. <span data-trn="footer_rights">All rights reserved. Dedicated to premium agricultural engineering.</span></p>
+        </div>
+    </footer>
+
+    <!-- App Logic Script -->
+    <script src="script.js"></script>
+</body>
+</html>
